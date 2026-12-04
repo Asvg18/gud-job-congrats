@@ -16,7 +16,7 @@ Add these to the link:
 
 Example: `https://your-site.vercel.app/?to=Mika&from=Aerron&msg=Passed%20the%20boards!`
 
-Or just open the page and click **Make one for someone** to build the link.
+
 
 ## Files
 

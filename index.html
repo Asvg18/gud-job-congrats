@@ -153,30 +153,8 @@ main{
 .after{display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:10px; opacity:0; visibility:hidden; translate:0 12px; transition:opacity .5s, translate .5s, visibility 0s .5s}
 .revealed .after{opacity:1; visibility:visible; translate:none; transition:opacity .6s .6s, translate .6s .6s, visibility 0s}
 .from{margin:0; color:var(--gold); font-weight:600; font-size:18px}
-.row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
-.btn{min-height:46px; padding:0 20px; border-radius:999px; border:2px solid rgba(255,255,255,.35); background:rgba(255,255,255,.08); color:var(--ink); font-weight:600; font-size:16px; cursor:pointer; transition:background .2s, transform .2s}
-.btn:hover{background:rgba(255,255,255,.16); transform:translateY(-1px)}
-.btn.pri{background:var(--gold); border-color:var(--gold); color:#3a2300}
-.btn.pri:hover{background:#ffd978}
 
-.sound{position:fixed; right:max(14px, env(safe-area-inset-right)); bottom:max(14px, env(safe-area-inset-bottom)); z-index:30;
-  width:46px; height:46px; border-radius:50%; border:2px solid rgba(20,40,80,.25); background:rgba(255,255,255,.75); color:#1d2a50; cursor:pointer; display:grid; place-items:center}
-.sound svg{width:22px; height:22px}
-.sound[aria-pressed=false] .on, .sound[aria-pressed=true] .off{display:none}
 
-/* ---------- make-your-own dialog ---------- */
-dialog{border:0; border-radius:20px; padding:0; width:min(420px, calc(100% - 32px)); background:#fffdf7; color:#1d2440; box-shadow:0 20px 60px rgba(0,0,20,.5)}
-dialog::backdrop{background:rgba(5,10,25,.6)}
-.maker{display:grid; gap:12px; padding:22px; text-align:left}
-.maker h2{margin:0; font-size:24px}
-.maker p{margin:0; color:#5a6180; font-size:15px}
-.maker label{display:grid; gap:4px; font-weight:600; font-size:14px}
-.maker input,.maker textarea{font:inherit; font-weight:400; font-size:16px; color:#1d2440; background:#fff; border:2px solid #dfe3ee; border-radius:12px; padding:10px 12px; resize:vertical}
-.maker input:focus,.maker textarea:focus{outline:none; border-color:#e0a526; box-shadow:0 0 0 3px rgba(255,207,90,.35)}
-.maker .btn{color:#1d2440; border-color:#dfe3ee; background:#fff}
-.maker .btn.pri{background:var(--red); border-color:var(--red); color:#fff}
-.maker .out{font-size:14px; color:#2f6b3f; overflow-wrap:anywhere; min-height:1em}
-.maker .out a{color:#1f4fbf}
 
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 
@@ -268,34 +246,12 @@ dialog::backdrop{background:rgba(5,10,25,.6)}
 
   <div class="after" id="after">
     <p class="from" id="fromLine" hidden></p>
-    <div class="row">
-      <button class="btn pri" id="again">Open it again</button>
-      <button class="btn" id="makeBtn">Make one for someone</button>
-    </div>
   </div>
 </main>
 
-<button class="sound" id="sound" aria-pressed="true" aria-label="Sound">
-  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
-  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/><path d="M3 3l18 18"/></svg>
-</button>
 
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<dialog id="maker">
-  <form method="dialog" class="maker" id="makerForm">
-    <h2>Send a present 🎁</h2>
-    <p>Fill this in and you'll get a link with their name on the present.</p>
-    <label>To <input name="to" maxlength="40" placeholder="Their name" autocomplete="off"></label>
-    <label>From <input name="from" maxlength="40" placeholder="Your name" autocomplete="off"></label>
-    <label>Message <textarea name="msg" maxlength="220" rows="3" placeholder="Good job, tulog na po!"></textarea></label>
-    <div class="row" style="justify-content:flex-start">
-      <button type="button" class="btn pri" id="copyBtn">Copy link</button>
-      <button class="btn" value="close">Close</button>
-    </div>
-    <p class="out" id="out" aria-live="polite"></p>
-  </form>
-</dialog>
 
 <script>
 (() => {
@@ -493,16 +449,8 @@ dialog::backdrop{background:rgba(5,10,25,.6)}
   function centerOf(el, fy = .5) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * fy]; }
 
   /* ---------- sound ---------- */
-  const soundBtn = $('sound');
-  let soundOn = true, actx = null;
-  try { soundOn = localStorage.getItem('gj-sound') !== 'off'; } catch (e) {}
-  soundBtn.setAttribute('aria-pressed', String(soundOn));
-  soundBtn.addEventListener('click', () => {
-    soundOn = !soundOn; soundBtn.setAttribute('aria-pressed', String(soundOn));
-    try { localStorage.setItem('gj-sound', soundOn ? 'on' : 'off'); } catch (e) {}
-  });
+  let actx = null;
   function wakeAudio() {
-    if (!soundOn) return;
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { actx = null; }
   }
   /* crowd clapping and cheering, made on the fly with Web Audio */
@@ -578,7 +526,7 @@ dialog::backdrop{background:rgba(5,10,25,.6)}
   }
   window.gjCrowd = crowd;
   function cheer() {
-    if (!soundOn || !actx) return;
+    if (!actx) return;
     try { crowd(actx, actx.currentTime + .03); } catch (e) {}
   }
 
@@ -613,35 +561,7 @@ dialog::backdrop{background:rgba(5,10,25,.6)}
       document.body.classList.add('revealed');
     }, reduce ? 0 : 650);
   }
-  function reset() {
-    timers.forEach(clearTimeout); timers = [];
-    scene.classList.remove('open', 'shaking');
-    document.body.classList.remove('revealed');
-    introText();
-    void scene.offsetWidth;
-    state = 'closed';
-    giftBtn.disabled = false;
-  }
   giftBtn.addEventListener('click', openGift);
-  $('again').addEventListener('click', () => { reset(); wakeAudio(); setTimeout(openGift, 450); });
-
-  /* ---------- make one for someone ---------- */
-  const maker = $('maker'), form = $('makerForm'), out = $('out');
-  $('makeBtn').addEventListener('click', () => {
-    out.textContent = '';
-    if (maker.showModal) maker.showModal(); else maker.setAttribute('open', '');
-    form.elements.to.focus();
-  });
-  $('copyBtn').addEventListener('click', async () => {
-    const p = new URLSearchParams();
-    for (const k of ['to', 'from', 'msg']) { const v = clean(form.elements[k].value, k === 'msg' ? 220 : 40); if (v) p.set(k, v); }
-    const url = location.origin + location.pathname + (p.toString() ? '?' + p : '');
-    out.textContent = '';
-    let copied = false;
-    try { await navigator.clipboard.writeText(url); copied = true; } catch (e) {}
-    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = url;
-    out.append(copied ? 'Link copied! Paste it in a message. ' : 'Copy this link: ', a);
-  });
 
   /* ---------- go ---------- */
   size();
