@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gud Job! A little present for you</title>
+<meta name="description" content="Someone sent you a present. Tap to open it!">
+<meta property="og:title" content="Gud job! 🎁">
+<meta property="og:description" content="Someone sent you a present. Tap to open it!">
+<meta name="theme-color" content="#0b1631">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎁%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night1:#0b1631; --night2:#1d3164;
+  --ink:#fff8ec; --mute:#c9d4ee;
+  --gold:#ffcf5a; --red:#e0263f; --green:#2f8a4a;
+  --pop:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{
+  margin:0; min-height:100%; color:var(--ink);
+  font-family:Fredoka, ui-rounded, "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(90% 60% at 50% 105%, rgba(90,130,220,.45), transparent 70%),
+    linear-gradient(180deg, var(--night1), var(--night2));
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
+
+/* ---------- backdrop: snow, lights, snowy hills ---------- */
+#snow,#fx{position:fixed; inset:0; width:100%; height:100%; pointer-events:none}
+#snow{z-index:0}
+#fx{z-index:40}
+.lights{position:fixed; top:0; left:0; width:100%; height:90px; z-index:5; pointer-events:none; overflow:visible}
+.bulb{animation:twinkle var(--t,2.4s) ease-in-out var(--dl,0s) infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+
+.ground{position:fixed; left:0; right:0; bottom:0; height:16vh; min-height:90px; z-index:1; pointer-events:none}
+.ground svg.hill{position:absolute; inset:0; width:100%; height:100%; display:block}
+.tree{position:absolute; bottom:22%; height:70%; width:auto}
+
+/* ---------- layout ---------- */
+main{
+  position:relative; z-index:10; min-height:100svh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:84px 16px calc(9vh + 20px); overflow-x:clip;
+}
+.title{
+  margin:0 0 6px; font-weight:700; font-size:clamp(28px, 6.4vw, 50px); line-height:1.08;
+  letter-spacing:.01em; text-wrap:balance; text-shadow:0 3px 0 rgba(0,0,0,.22);
+}
+.title .word{display:inline-block; white-space:nowrap}
+.title .ch{display:inline-block; animation:letter .7s var(--pop) both; animation-delay:calc(var(--i) * 38ms)}
+@keyframes letter{from{transform:translateY(.6em) scale(.3) rotate(-12deg); opacity:0} to{transform:none; opacity:1}}
+.title .ch.gold{color:var(--gold)}
+.sub{margin:0 auto; max-width:34ch; color:var(--mute); font-size:clamp(16px, 3.8vw, 20px); line-height:1.4; min-height:2.8em; transition:opacity .4s}
+.sub.fresh{animation:rise .6s ease both}
+@keyframes rise{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+
+/* ---------- the scene (all sizes in cqw so it scales as one piece) ---------- */
+.scene{
+  position:relative; container-type:inline-size;
+  width:min(90vw, 420px, 54svh); aspect-ratio:1 / 1.02; margin:6px auto 0;
+}
+.scene > *{position:absolute}
+.halo{left:50%; bottom:22cqw; width:110cqw; aspect-ratio:1; translate:-50% 50%; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(255,207,90,.22), rgba(255,207,90,.06) 55%, transparent 75%)}
+.rays{left:50%; bottom:62cqw; width:140cqw; aspect-ratio:1; translate:-50% 50%; border-radius:50%; opacity:0; scale:.3;
+  background:repeating-conic-gradient(rgba(255,214,110,.20) 0 7deg, transparent 7deg 18deg);
+  -webkit-mask:radial-gradient(closest-side, #000 15%, transparent 100%); mask:radial-gradient(closest-side, #000 15%, transparent 100%)}
+.shadow{left:18cqw; width:64cqw; bottom:-1cqw; height:6cqw; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,10,.45), transparent)}
+
+.box{left:24cqw; bottom:2cqw; width:52cqw; z-index:4; transform-origin:50% 100%}
+.lid{left:21cqw; bottom:35cqw; width:58cqw; z-index:5; transform-origin:50% calc(100% + 33cqw)}
+.box svg,.lid svg{display:block; width:100%; height:auto; overflow:visible}
+.box,.lid{animation:idle 3.2s ease-in-out infinite}
+@keyframes idle{
+  0%,64%,100%{transform:none}
+  70%{transform:translateY(-3cqw) rotate(-3deg)}
+  76%{transform:translateY(0) rotate(2.5deg)}
+  82%{transform:translateY(-1.4cqw) rotate(-1.5deg)}
+  88%{transform:none}
+}
+.shaking .box,.shaking .lid{animation:shake .56s ease-in-out}
+@keyframes shake{0%,100%{transform:none}15%{transform:rotate(-7deg) scale(1.03)}35%{transform:rotate(6deg)}55%{transform:rotate(-5deg) scale(1.04,.96)}75%{transform:rotate(3deg)}}
+
+.card{
+  left:28cqw; bottom:8cqw; width:44cqw; z-index:3; padding:2.5cqw;
+  background:#fffdf7; border-radius:3.6cqw; box-shadow:0 2cqw 6cqw rgba(0,0,20,.4);
+  opacity:0; transform:scale(.2); transform-origin:50% 100%;
+}
+.card img{display:block; width:100%; height:auto; -webkit-user-drag:none; user-select:none}
+.card .holly{position:absolute; top:-5cqw; right:-5cqw; width:15cqw; rotate:12deg}
+
+.flower{z-index:2; pointer-events:none; transform-origin:50% 100%}
+.flower.r{left:58cqw; bottom:29cqw; width:34cqw; rotate:18deg; --d:.55s}
+.flower.l{left:14cqw; bottom:29cqw; width:29cqw; rotate:-21deg; --d:.85s}
+.flower svg{display:block; width:100%; height:auto; overflow:visible}
+.flower svg *{transform-origin:0 0}
+.stem{stroke-dasharray:1; stroke-dashoffset:1}
+.leaf,.petal,.dot,.spin{transform:scale(0)}
+.spin{transform:rotate(-70deg)}
+
+.hint{left:0; right:0; bottom:63cqw; z-index:6; font-weight:600; color:var(--gold); font-size:clamp(16px, 5.4cqw, 22px); transition:opacity .25s, translate .25s}
+.hint svg{display:block; margin:1cqw auto 0; width:6cqw; animation:nudge 1.1s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(1.4cqw)}}
+
+.gift-hit{left:18cqw; bottom:0; width:64cqw; height:62cqw; z-index:7; border:0; background:none; border-radius:6cqw; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.gift-hit:disabled{pointer-events:none}
+
+/* ---------- opened state ---------- */
+.open .hint{opacity:0; translate:0 -2cqw}
+.open .box{animation:squash .55s var(--pop)}
+@keyframes squash{0%{transform:scale(1.08,.88)}100%{transform:none}}
+.open .lid{animation:lidOff 1.1s cubic-bezier(.2,.7,.3,1) forwards; transform-origin:50% 50%}
+@keyframes lidOff{
+  0%{transform:none}
+  35%{transform:translate(-8cqw,-40cqw) rotate(-26deg)}
+  100%{transform:translate(-75cqw,14cqw) rotate(-130deg); opacity:0}
+}
+.open .rays{animation:raysIn 1.2s ease .25s forwards, spin 50s linear infinite}
+@keyframes raysIn{to{opacity:1; scale:1}}
+@keyframes spin{to{rotate:360deg}}
+.open .card{animation:cardUp 1s var(--pop) .3s both, cardFloat 4.5s ease-in-out 1.5s infinite}
+@keyframes cardUp{
+  0%{opacity:0; transform:translateY(0) scale(.2)}
+  30%{opacity:1}
+  100%{opacity:1; transform:translateY(-28cqw) scale(1) rotate(-3deg)}
+}
+@keyframes cardFloat{
+  0%,100%{transform:translateY(-28cqw) rotate(-3deg)}
+  50%{transform:translateY(-30.5cqw) rotate(-1deg)}
+}
+.open .stem{animation:grow .8s ease-out var(--d) forwards}
+@keyframes grow{to{stroke-dashoffset:0}}
+.open .leaf{animation:pop .5s var(--pop) calc(var(--d) + .4s) forwards}
+.open .leaf.b{animation-delay:calc(var(--d) + .55s)}
+.open .spin{animation:unspin 1s var(--pop) calc(var(--d) + .65s) forwards}
+@keyframes unspin{to{transform:none}}
+.open .petal{animation:pop .6s var(--pop) calc(var(--d) + .65s + var(--k) * 45ms) forwards}
+.open .dot{animation:pop .45s var(--pop) calc(var(--d) + 1.25s + var(--k) * 40ms) forwards}
+@keyframes pop{to{transform:none}}
+.open .flower{animation:sway 5s ease-in-out calc(var(--d) + 1.8s) infinite}
+@keyframes sway{50%{transform:rotate(4deg)}}
+
+/* ---------- after the reveal ---------- */
+.after{display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:10px; opacity:0; visibility:hidden; translate:0 12px; transition:opacity .5s, translate .5s, visibility 0s .5s}
+.revealed .after{opacity:1; visibility:visible; translate:none; transition:opacity .6s .6s, translate .6s .6s, visibility 0s}
+.from{margin:0; color:var(--gold); font-weight:600; font-size:18px}
+.row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+.btn{min-height:46px; padding:0 20px; border-radius:999px; border:2px solid rgba(255,255,255,.35); background:rgba(255,255,255,.08); color:var(--ink); font-weight:600; font-size:16px; cursor:pointer; transition:background .2s, transform .2s}
+.btn:hover{background:rgba(255,255,255,.16); transform:translateY(-1px)}
+.btn.pri{background:var(--gold); border-color:var(--gold); color:#3a2300}
+.btn.pri:hover{background:#ffd978}
+
+.sound{position:fixed; right:max(14px, env(safe-area-inset-right)); bottom:max(14px, env(safe-area-inset-bottom)); z-index:30;
+  width:46px; height:46px; border-radius:50%; border:2px solid rgba(20,40,80,.25); background:rgba(255,255,255,.75); color:#1d2a50; cursor:pointer; display:grid; place-items:center}
+.sound svg{width:22px; height:22px}
+.sound[aria-pressed=false] .on, .sound[aria-pressed=true] .off{display:none}
+
+/* ---------- make-your-own dialog ---------- */
+dialog{border:0; border-radius:20px; padding:0; width:min(420px, calc(100% - 32px)); background:#fffdf7; color:#1d2440; box-shadow:0 20px 60px rgba(0,0,20,.5)}
+dialog::backdrop{background:rgba(5,10,25,.6)}
+.maker{display:grid; gap:12px; padding:22px; text-align:left}
+.maker h2{margin:0; font-size:24px}
+.maker p{margin:0; color:#5a6180; font-size:15px}
+.maker label{display:grid; gap:4px; font-weight:600; font-size:14px}
+.maker input,.maker textarea{font:inherit; font-weight:400; font-size:16px; color:#1d2440; background:#fff; border:2px solid #dfe3ee; border-radius:12px; padding:10px 12px; resize:vertical}
+.maker input:focus,.maker textarea:focus{outline:none; border-color:#e0a526; box-shadow:0 0 0 3px rgba(255,207,90,.35)}
+.maker .btn{color:#1d2440; border-color:#dfe3ee; background:#fff}
+.maker .btn.pri{background:var(--red); border-color:var(--red); color:#fff}
+.maker .out{font-size:14px; color:#2f6b3f; overflow-wrap:anywhere; min-height:1em}
+.maker .out a{color:#1f4fbf}
+
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; animation-delay:0s !important; transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg class="lights" id="lights" aria-hidden="true"></svg>
+
+<div class="ground" aria-hidden="true">
+  <svg class="hill" viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 110 C 240 50, 470 62, 720 100 C 960 140, 1200 58, 1440 82 L1440 200 L0 200 Z" fill="#bcd2f2"/></svg>
+  <svg class="tree" style="left:3%" viewBox="0 0 60 90"><path d="M30 0 L52 34 H42 L58 58 H44 L60 80 H0 L16 58 H2 L18 34 H8 Z" fill="#1f5a3a"/><rect x="26" y="78" width="8" height="12" fill="#4a2f22"/></svg>
+  <svg class="tree" style="left:9%; height:52%" viewBox="0 0 60 90"><path d="M30 0 L52 34 H42 L58 58 H44 L60 80 H0 L16 58 H2 L18 34 H8 Z" fill="#256b44"/><rect x="26" y="78" width="8" height="12" fill="#4a2f22"/></svg>
+  <svg class="tree" style="right:4%; height:78%" viewBox="0 0 60 90"><path d="M30 0 L52 34 H42 L58 58 H44 L60 80 H0 L16 58 H2 L18 34 H8 Z" fill="#1f5a3a"/><rect x="26" y="78" width="8" height="12" fill="#4a2f22"/></svg>
+  <svg class="tree" style="right:11%; height:48%" viewBox="0 0 60 90"><path d="M30 0 L52 34 H42 L58 58 H44 L60 80 H0 L16 58 H2 L18 34 H8 Z" fill="#256b44"/><rect x="26" y="78" width="8" height="12" fill="#4a2f22"/></svg>
+  <svg class="hill" viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 150 C 300 108, 520 128, 760 150 C 1000 172, 1240 118, 1440 138 L1440 200 L0 200 Z" fill="#eef5ff"/></svg>
+</div>
+
+<!-- shared paint for the gift and flowers -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="boxRed" x1="0" x2="1"><stop offset="0" stop-color="#a80f27"/><stop offset=".45" stop-color="#e3283f"/><stop offset="1" stop-color="#b8122c"/></linearGradient>
+    <linearGradient id="lidRed" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f2475d"/><stop offset="1" stop-color="#c4172f"/></linearGradient>
+    <linearGradient id="ribbon" x1="0" x2="1"><stop offset="0" stop-color="#e9a91f"/><stop offset=".45" stop-color="#ffe08a"/><stop offset="1" stop-color="#e9a91f"/></linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.4" fill="#fff" opacity=".35"/><circle cx="19" cy="19" r="1.6" fill="#fff" opacity=".3"/></pattern>
+    <linearGradient id="petalA" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#ff5468"/><stop offset="1" stop-color="#c10e27"/></linearGradient>
+    <linearGradient id="petalB" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#ff7a88"/><stop offset="1" stop-color="#e01f3a"/></linearGradient>
+    <linearGradient id="leafG" x1="0" x2="1"><stop offset="0" stop-color="#2a7a3c"/><stop offset="1" stop-color="#4cae5a"/></linearGradient>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+</svg>
+
+<main id="main">
+  <h1 class="title" id="title">A little present for you</h1>
+  <p class="sub" id="sub">Someone sent you something 🎄</p>
+
+  <div class="scene" id="scene">
+    <div class="halo"></div>
+    <div class="rays"></div>
+    <div class="shadow"></div>
+
+    <div class="flower l" id="flowerL"></div>
+    <div class="flower r" id="flowerR"></div>
+
+    <figure class="card" style="margin:0">
+      <img src="gudjob.png" alt="A doodled cat giving a big thumbs up, with the words Gud Job" width="612" height="738">
+      <svg class="holly" viewBox="0 0 60 50" aria-hidden="true">
+        <path d="M30 28 C 18 12, 6 14, 1 21 C 8 23, 9 30, 15 30 C 19 35, 26 33, 30 28 Z" fill="#2f8a4a"/>
+        <path d="M30 28 C 42 12, 54 14, 59 21 C 52 23, 51 30, 45 30 C 41 35, 34 33, 30 28 Z" fill="#3b9c55"/>
+        <circle cx="25" cy="31" r="5.5" fill="#d61f36"/><circle cx="35" cy="31" r="5.5" fill="#e02a40"/><circle cx="30" cy="23" r="5.5" fill="#c9182f"/>
+        <circle cx="28.5" cy="21.5" r="1.6" fill="#fff" opacity=".7"/><circle cx="23.5" cy="29.5" r="1.4" fill="#fff" opacity=".6"/>
+      </svg>
+    </figure>
+
+    <div class="box" id="box">
+      <svg viewBox="0 0 200 150" aria-hidden="true">
+        <path d="M8 16 L192 16 L182 2 L18 2 Z" fill="#5c0612"/>
+        <rect x="0" y="12" width="200" height="138" rx="8" fill="url(#boxRed)"/>
+        <rect x="0" y="12" width="200" height="138" rx="8" fill="url(#dots)"/>
+        <rect x="0" y="12" width="200" height="14" fill="#000" opacity=".16"/>
+        <rect x="86" y="12" width="28" height="138" fill="url(#ribbon)"/>
+        <rect x="0" y="140" width="200" height="10" rx="5" fill="#000" opacity=".12"/>
+      </svg>
+    </div>
+
+    <div class="lid" id="lid">
+      <svg viewBox="0 0 230 92" aria-hidden="true">
+        <rect x="0" y="54" width="230" height="38" rx="8" fill="url(#lidRed)"/>
+        <rect x="0" y="54" width="230" height="38" rx="8" fill="url(#dots)"/>
+        <rect x="101" y="54" width="28" height="38" fill="url(#ribbon)"/>
+        <rect x="0" y="84" width="230" height="8" rx="4" fill="#000" opacity=".14"/>
+        <path d="M115 56 C 92 16, 46 12, 55 44 C 60 63, 98 63, 115 56 Z" fill="url(#ribbon)" stroke="#c98a12" stroke-width="2"/>
+        <path d="M115 56 C 138 16, 184 12, 175 44 C 170 63, 132 63, 115 56 Z" fill="url(#ribbon)" stroke="#c98a12" stroke-width="2"/>
+        <path d="M110 54 C 96 32, 70 28, 71 44 C 73 55, 96 57, 110 54 Z" fill="#d1921a" opacity=".55"/>
+        <path d="M120 54 C 134 32, 160 28, 159 44 C 157 55, 134 57, 120 54 Z" fill="#d1921a" opacity=".55"/>
+        <rect x="102" y="43" width="26" height="21" rx="9" fill="#ffd25e" stroke="#c98a12" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <div class="hint" aria-hidden="true">Tap to open
+      <svg viewBox="0 0 24 24"><path d="M12 4v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <button class="gift-hit" id="giftBtn" aria-label="Open the present"></button>
+  </div>
+
+  <div class="after" id="after">
+    <p class="from" id="fromLine" hidden></p>
+    <div class="row">
+      <button class="btn pri" id="again">Open it again</button>
+      <button class="btn" id="makeBtn">Make one for someone</button>
+    </div>
+  </div>
+</main>
+
+<button class="sound" id="sound" aria-pressed="true" aria-label="Sound">
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/><path d="M3 3l18 18"/></svg>
+</button>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<dialog id="maker">
+  <form method="dialog" class="maker" id="makerForm">
+    <h2>Send a present 🎁</h2>
+    <p>Fill this in and you'll get a link with their name on the present.</p>
+    <label>To <input name="to" maxlength="40" placeholder="Their name" autocomplete="off"></label>
+    <label>From <input name="from" maxlength="40" placeholder="Your name" autocomplete="off"></label>
+    <label>Message <textarea name="msg" maxlength="220" rows="3" placeholder="You did it! So proud of you."></textarea></label>
+    <div class="row" style="justify-content:flex-start">
+      <button type="button" class="btn pri" id="copyBtn">Copy link</button>
+      <button class="btn" value="close">Close</button>
+    </div>
+    <p class="out" id="out" aria-live="polite"></p>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- personal touch from the link (?to=&from=&msg=) ---------- */
+  const qs = new URLSearchParams(location.search);
+  const clean = (s, n) => (s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const TO = clean(qs.get('to'), 40), FROM = clean(qs.get('from'), 40), MSG = clean(qs.get('msg'), 220);
+  const DEFAULT_MSG = 'You worked so hard for this, and it shows. So proud of you! Merry Christmas! 🎄';
+
+  const title = $('title'), sub = $('sub'), scene = $('scene'), giftBtn = $('giftBtn');
+  function introText() {
+    title.textContent = TO ? `A little present for ${TO}` : 'A little present for you';
+    title.removeAttribute('aria-label');
+    sub.textContent = FROM ? `From ${FROM} 🎄` : 'Someone sent you something 🎄';
+    sub.classList.remove('fresh');
+  }
+  introText();
+  if (FROM) { $('fromLine').textContent = `With love, ${FROM}`; $('fromLine').hidden = false; }
+
+  function bouncyTitle(text) {
+    title.textContent = '';
+    title.setAttribute('aria-label', text);
+    let i = 0;
+    const words = text.split(' ');
+    words.forEach((w, wi) => {
+      const ws = document.createElement('span');
+      ws.className = 'word'; ws.setAttribute('aria-hidden', 'true');
+      for (const ch of w) {
+        const s = document.createElement('span');
+        s.className = 'ch' + (wi === 0 ? '' : ' gold');
+        s.textContent = ch; s.style.setProperty('--i', i++);
+        ws.append(s);
+      }
+      title.append(ws);
+      if (wi < words.length - 1) title.append(' ');
+    });
+  }
+
+  /* ---------- poinsettias ---------- */
+  function flowerSVG() {
+    const leaf = 'M0 0 C 12 -15, 34 -15, 48 0 C 34 15, 12 15, 0 0 Z';
+    let outer = '', inner = '', dots = '';
+    for (let i = 0; i < 8; i++) outer += `<g transform="rotate(${i * 45})"><path class="petal" style="--k:${i}" d="M0 0 C 15 -16, 14 -50, 0 -68 C -14 -50, -15 -16, 0 0 Z" fill="url(#petalA)" stroke="#9e0b1f" stroke-width="1.2"/><path class="petal" style="--k:${i}" d="M0 -6 L0 -56" stroke="#a30d22" stroke-width="1" opacity=".55"/></g>`;
+    for (let i = 0; i < 6; i++) inner += `<g transform="rotate(${i * 60 + 30})"><path class="petal" style="--k:${i + 8}" d="M0 0 C 10 -12, 9 -32, 0 -44 C -9 -32, -10 -12, 0 0 Z" fill="url(#petalB)" stroke="#b3142a" stroke-width="1"/></g>`;
+    [[0, 0], [7.5, 0], [-7.5, 0], [3.8, 6.5], [-3.8, 6.5], [3.8, -6.5], [-3.8, -6.5]].forEach(([x, y], i) =>
+      dots += `<circle class="dot" style="--k:${i}" cx="${x}" cy="${y}" r="3.7" fill="${i % 2 ? '#ffd54d' : '#9fcf4a'}" stroke="#6b5200" stroke-width=".6"/>`);
+    return `<svg viewBox="0 0 200 300" aria-hidden="true">
+      <path class="stem" pathLength="1" d="M100 300 C 94 250, 110 190, 100 108" fill="none" stroke="#2f7d3a" stroke-width="7" stroke-linecap="round"/>
+      <g transform="translate(99 248) rotate(-152)"><path class="leaf" d="${leaf}" fill="url(#leafG)"/></g>
+      <g transform="translate(104 196) rotate(-26)"><path class="leaf b" d="${leaf}" fill="url(#leafG)"/></g>
+      <g transform="translate(100 100)"><g class="spin">${outer}${inner}${dots}</g><circle class="anchor" r="1" fill="none"/></g>
+    </svg>`;
+  }
+  $('flowerL').innerHTML = flowerSVG();
+  $('flowerR').innerHTML = flowerSVG();
+
+  /* ---------- canvases ---------- */
+  const snow = $('snow'), sctx = snow.getContext('2d');
+  const fx = $('fx'), fctx = fx.getContext('2d');
+  let W = 0, H = 0, flakes = [];
+  const mkFlake = any => ({ x: Math.random() * W, y: any ? Math.random() * H : -8, r: .8 + Math.random() * 2.6, a: Math.random() * 6.28, w: .4 + Math.random() * 1.1 });
+
+  function size() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    for (const c of [snow, fx]) { c.width = W * dpr; c.height = H * dpr; }
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    flakes = Array.from({ length: Math.round(Math.min(170, W * H / 8000)) }, () => mkFlake(true));
+    drawLights();
+    if (reduce) drawSnow(0);
+  }
+
+  function drawSnow(dt) {
+    sctx.clearRect(0, 0, W, H);
+    sctx.fillStyle = '#fff';
+    for (const f of flakes) {
+      if (dt) {
+        f.a += .012 * dt;
+        f.y += (.25 + f.r * .32) * dt;
+        f.x += Math.sin(f.a) * f.w * .35 * dt;
+        if (f.y > H + 6) Object.assign(f, mkFlake(false));
+        if (f.x > W + 6) f.x = -6; else if (f.x < -6) f.x = W + 6;
+      }
+      sctx.globalAlpha = .35 + f.r / 5;
+      sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, 6.283); sctx.fill();
+    }
+    sctx.globalAlpha = 1;
+  }
+
+  /* ---------- string of lights ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const LIGHT_COLORS = ['#ff4d5e', '#ffcf5a', '#3ccf7a', '#5cc8ff', '#ff8fb1'];
+  function drawLights() {
+    const svg = $('lights');
+    svg.setAttribute('viewBox', `0 0 ${W} 90`);
+    svg.innerHTML = '';
+    const n = Math.max(2, Math.round(W / (W < 600 ? 130 : 180)));
+    const sw = W / n, top = 4, cy = 64;
+    let d = `M 0 ${top}`;
+    for (let i = 0; i < n; i++) d += ` Q ${i * sw + sw / 2} ${cy}, ${(i + 1) * sw} ${top}`;
+    const wire = document.createElementNS(NS, 'path');
+    wire.setAttribute('d', d); wire.setAttribute('fill', 'none'); wire.setAttribute('stroke', '#24331f'); wire.setAttribute('stroke-width', '2');
+    svg.append(wire);
+    let c = 0;
+    for (let i = 0; i < n; i++) {
+      const x0 = i * sw, x1 = x0 + sw / 2, x2 = x0 + sw, y0 = top, y1 = cy, y2 = top;
+      for (const t of [.2, .5, .8]) {
+        const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2;
+        const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2;
+        const col = LIGHT_COLORS[c++ % LIGHT_COLORS.length];
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((t - .5) * -40).toFixed(1)})`);
+        g.innerHTML = `<g class="bulb" style="--dl:${(Math.random() * 2.4).toFixed(2)}s;--t:${(1.8 + Math.random() * 1.6).toFixed(2)}s">
+          <ellipse cx="0" cy="11" rx="8" ry="11" fill="${col}" opacity=".55" filter="url(#glow)"/>
+          <ellipse cx="0" cy="11" rx="4.6" ry="7.2" fill="${col}"/>
+          <ellipse cx="-1.4" cy="8.5" rx="1.3" ry="2.4" fill="#fff" opacity=".55"/></g>
+          <rect x="-2.8" y="-1" width="5.6" height="5" rx="1" fill="#3b4a36"/>`;
+        svg.append(g);
+      }
+    }
+  }
+
+  /* ---------- confetti and christmas bits ---------- */
+  const PALETTE = ['#ff4d5e', '#ffcf5a', '#3ccf7a', '#ffffff', '#5cc8ff', '#ff8fb1'];
+  let parts = [], running = false, last = 0;
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  function kind() {
+    const r = Math.random();
+    return r < .46 ? 'rect' : r < .56 ? 'circle' : r < .72 ? 'star' : r < .83 ? 'orn' : r < .92 ? 'flake' : 'cane';
+  }
+  function spawn(x, y, n, spread, speed, kinds) {
+    for (let i = 0; i < n; i++) {
+      const ang = -Math.PI / 2 + (Math.random() - .5) * spread;
+      const sp = speed * (.45 + Math.random() * .75);
+      const k = kinds ? pick(kinds) : kind();
+      parts.push({
+        k, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        rot: Math.random() * 6.28, vr: (Math.random() - .5) * .3,
+        s: k === 'rect' ? 5 + Math.random() * 5 : k === 'cane' ? 11 + Math.random() * 5 : 6 + Math.random() * 6,
+        c: k === 'flake' ? '#ffffff' : k === 'star' ? pick(['#ffcf5a', '#ffe9a6', '#ffffff']) : pick(PALETTE),
+        t: Math.random() * 10, life: 0
+      });
+    }
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(fxLoop); }
+  }
+  function star(ctx, s) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .45 : s; const a = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath(); ctx.fill();
+  }
+  function drawPart(p) {
+    const ctx = fctx;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.globalAlpha = Math.max(0, Math.min(1, 1 - (p.life - 160) / 60));
+    ctx.fillStyle = p.c; ctx.strokeStyle = p.c;
+    switch (p.k) {
+      case 'rect': { const f = Math.cos(p.t * 4); ctx.fillRect(-p.s / 2, -p.s * .3 * f, p.s, p.s * .6 * f || .5); break; }
+      case 'circle': ctx.beginPath(); ctx.arc(0, 0, p.s * .4, 0, 6.283); ctx.fill(); break;
+      case 'star': star(ctx, p.s * .8); break;
+      case 'orn':
+        ctx.beginPath(); ctx.arc(0, 0, p.s * .65, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#ffd25e'; ctx.fillRect(-p.s * .22, -p.s * .9, p.s * .44, p.s * .3);
+        ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(-p.s * .22, -p.s * .2, p.s * .16, 0, 6.283); ctx.fill();
+        break;
+      case 'flake':
+        ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+        for (let i = 0; i < 3; i++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(-p.s * .6, 0); ctx.lineTo(p.s * .6, 0); ctx.stroke(); }
+        break;
+      case 'cane': {
+        const s = p.s;
+        const path = () => { ctx.beginPath(); ctx.moveTo(0, s * .6); ctx.lineTo(0, -s * .25); ctx.arc(-s * .25, -s * .25, s * .25, 0, Math.PI, true); };
+        ctx.lineCap = 'round'; ctx.lineWidth = 3.6; ctx.strokeStyle = '#fff'; ctx.setLineDash([]); path(); ctx.stroke();
+        ctx.strokeStyle = '#e0263f'; ctx.lineCap = 'butt'; ctx.setLineDash([2.6, 2.6]); path(); ctx.stroke(); ctx.setLineDash([]);
+        break;
+      }
+    }
+    ctx.restore();
+  }
+  function fxLoop(now) {
+    const dt = Math.min(3, (now - last) / 16.67); last = now;
+    fctx.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      p.vy += .24 * dt; p.vx *= Math.pow(.985, dt); p.vy *= Math.pow(.985, dt);
+      if (p.vy > 4.5 && (p.k === 'rect' || p.k === 'flake')) p.vy = 4.5;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.t += .05 * dt; p.life += dt;
+      drawPart(p);
+    }
+    parts = parts.filter(p => p.y < H + 40 && p.life < 220);
+    if (parts.length) requestAnimationFrame(fxLoop); else { running = false; fctx.clearRect(0, 0, W, H); }
+  }
+  function centerOf(el, fy = .5) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * fy]; }
+
+  /* ---------- sound ---------- */
+  const soundBtn = $('sound');
+  let soundOn = true, actx = null;
+  try { soundOn = localStorage.getItem('gj-sound') !== 'off'; } catch (e) {}
+  soundBtn.setAttribute('aria-pressed', String(soundOn));
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn; soundBtn.setAttribute('aria-pressed', String(soundOn));
+    try { localStorage.setItem('gj-sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  });
+  function wakeAudio() {
+    if (!soundOn) return;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { actx = null; }
+  }
+  function bell(freq, at, vol) {
+    for (const [mul, v] of [[1, vol], [2.76, vol * .25], [5.4, vol * .08]]) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = freq * mul;
+      g.gain.setValueAtTime(.0001, at);
+      g.gain.exponentialRampToValueAtTime(v, at + .012);
+      g.gain.exponentialRampToValueAtTime(.0001, at + 1.3 / mul + .3);
+      o.connect(g).connect(actx.destination); o.start(at); o.stop(at + 1.8);
+    }
+  }
+  function chime() {
+    if (!soundOn || !actx) return;
+    const t = actx.currentTime + .02;
+    [659.3, 784, 1046.5, 1318.5, 1568].forEach((f, i) => bell(f, t + i * .09, .11));
+    bell(2093, t + .62, .06);
+  }
+
+  /* ---------- open / replay ---------- */
+  let state = 'closed', timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+  function openGift() {
+    if (state !== 'closed') return;
+    state = 'opening';
+    giftBtn.disabled = true;
+    wakeAudio();
+    if (reduce) reveal(); else { scene.classList.add('shaking'); later(reveal, 560); }
+  }
+  function reveal() {
+    state = 'open';
+    scene.classList.remove('shaking');
+    scene.classList.add('open');
+    chime();
+    if (!reduce) {
+      const [x, y] = centerOf($('box'), .1);
+      spawn(x, y, W < 520 ? 110 : 160, 1.5, W < 520 ? 15 : 18);
+      later(() => spawn(x, y, 40, 2.4, 11, ['star', 'flake', 'orn']), 260);
+      for (const [id, ms] of [['flowerR', 1350], ['flowerL', 1650]]) {
+        later(() => { const [fx2, fy2] = centerOf(document.querySelector(`#${id} .anchor`)); spawn(fx2, fy2, 18, 6.28, 5, ['star', 'circle']); }, ms);
+      }
+    }
+    later(() => {
+      bouncyTitle(TO ? `Congratulations, ${TO}!` : 'Congratulations!');
+      sub.textContent = MSG || DEFAULT_MSG;
+      sub.classList.remove('fresh'); void sub.offsetWidth; sub.classList.add('fresh');
+      document.body.classList.add('revealed');
+    }, reduce ? 0 : 650);
+  }
+  function reset() {
+    timers.forEach(clearTimeout); timers = [];
+    scene.classList.remove('open', 'shaking');
+    document.body.classList.remove('revealed');
+    introText();
+    void scene.offsetWidth;
+    state = 'closed';
+    giftBtn.disabled = false;
+  }
+  giftBtn.addEventListener('click', openGift);
+  $('again').addEventListener('click', () => { reset(); wakeAudio(); setTimeout(openGift, 450); });
+
+  /* ---------- make one for someone ---------- */
+  const maker = $('maker'), form = $('makerForm'), out = $('out');
+  $('makeBtn').addEventListener('click', () => {
+    out.textContent = '';
+    if (maker.showModal) maker.showModal(); else maker.setAttribute('open', '');
+    form.elements.to.focus();
+  });
+  $('copyBtn').addEventListener('click', async () => {
+    const p = new URLSearchParams();
+    for (const k of ['to', 'from', 'msg']) { const v = clean(form.elements[k].value, k === 'msg' ? 220 : 40); if (v) p.set(k, v); }
+    const url = location.origin + location.pathname + (p.toString() ? '?' + p : '');
+    out.textContent = '';
+    let copied = false;
+    try { await navigator.clipboard.writeText(url); copied = true; } catch (e) {}
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = url;
+    out.append(copied ? 'Link copied! Paste it in a message. ' : 'Copy this link: ', a);
+  });
+
+  /* ---------- go ---------- */
+  size();
+  let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(size, 150); });
+  if (!reduce) {
+    let lt = performance.now();
+    const loop = now => { drawSnow(Math.min(3, (now - lt) / 16.67)); lt = now; requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>
